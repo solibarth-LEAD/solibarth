@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Application Solib'Arth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Luckiest+Guy&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : l'appli de l'asso, chaleureuse et simple
+   IDEA le carnet de Solib'Arth dans la poche : même papier crème, même bandeau violet, même mascotte que les flyers
+   PICTURE l'application elle-même, en état d'usage (ce week-end, inscriptions, avis, réseau)
+   COLOUR crème #EFE1C6, encre #1c1a14, violet #7A50DC, jaune #FCD13E, orange #EE8A22, rouge #D52F23
+   TYPE Luckiest Guy (titres courts) + Patrick Hand (texte), Permanent Marker pour le nom
+   LAYOUT laptop : appli à gauche (430px), notes de conception à droite ; téléphone : l'appli seule */
+:root{color-scheme:light dark;--bg:light-dark(#EFE1C6,#1d1813);--card:light-dark(#F7EDDC,#2a231b);--ink:light-dark(#1c1a14,#f3e8d4);--mut:light-dark(#5a4a38,#c7b79c);--pu:#7A50DC;--ye:#FCD13E;--or:#EE8A22;--rd:#D52F23;--line:light-dark(#1c1a14,#f3e8d4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 'Patrick Hand',system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 40px max(4vw,16px,env(safe-area-inset-left,0px))}
+.app{border:4px solid var(--line);border-radius:28px;background:var(--bg);box-shadow:8px 8px 0 var(--line);overflow:hidden;display:flex;flex-direction:column;height:min(860px,calc(100svh - 48px));position:sticky;top:24px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;border-bottom:3px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--ye);border:3px solid var(--line);display:grid;place-items:center;font-size:22px}
+.name{font-family:'Permanent Marker',cursive;font-size:26px;line-height:1}
+.sub{font-size:14px;color:var(--mut)}
+.bell{margin-left:auto;position:relative;font-size:22px;background:none;border:0;color:var(--ink);cursor:pointer}
+.bell b{position:absolute;top:-4px;right:-6px;background:var(--rd);color:#fff;font:12px/18px 'Patrick Hand';min-width:18px;border-radius:9px}
+.screen{flex:1;overflow-y:auto;padding:14px 16px 18px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:3px solid var(--line);background:var(--card)}
+.tabs button{border:0;background:none;color:var(--ink);font:15px 'Patrick Hand';padding:8px 2px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:22px}
+.tabs button.on{background:var(--ye);color:#1c1a14}
+h2{font-family:'Luckiest Guy',cursive;font-weight:400;font-size:22px;margin:16px 0 8px;letter-spacing:.3px}
+h2:first-child{margin-top:2px}
+.pill{display:inline-block;font-family:'Luckiest Guy';font-size:15px;color:#fff;background:var(--pu);border:3px solid var(--line);border-radius:999px;padding:4px 12px 1px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.ev{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center}
+.day{border-radius:12px;color:#fff;text-align:center;font-family:'Luckiest Guy';line-height:1;padding:8px 0 6px;border:3px solid var(--line)}
+.day b{display:block;font-size:24px;font-weight:400}
+.ev small{color:var(--mut);display:block;font-size:15px}
+.btn{font:16px 'Patrick Hand';font-weight:700;border:3px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--ye);color:#1c1a14;cursor:pointer;white-space:nowrap}
+.btn.done{background:#7fd48b}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.media{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.media a{display:block;text-decoration:none;color:var(--ink)}
+.thumb{height:84px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font-size:34px;margin-bottom:4px}
+.note{font-size:14px;color:var(--mut)}
+.chip{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:16px 'Patrick Hand';cursor:pointer}
+.chip.on{background:var(--pu);color:#fff}
+.faces{display:flex;gap:10px}
+.faces button{flex:1;font-size:30px;border:3px solid var(--line);border-radius:14px;background:var(--card);padding:6px 0;cursor:pointer}
+.faces button.on{background:var(--ye)}
+textarea,input[type=text]{width:100%;font:16px 'Patrick Hand';border:3px solid var(--line);border-radius:12px;padding:8px 10px;background:light-dark(#fff,#15110d);color:var(--ink)}
+.bar{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center;font-size:15px;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--pu)}
+.warn{border-color:var(--rd);background:light-dark(#fff3ec,#2d1b16);font-size:15px}
+.mem{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px dotted var(--mut)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:'Luckiest Guy';border:3px solid var(--line)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:2px dotted var(--mut)}
+.sw input{width:22px;height:22px;accent-color:var(--pu)}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-size:15px}
+.side h1{font-family:'Luckiest Guy';font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1.05;margin:4px 0 10px}
+.side p,.side li{font-size:18px}
+.side h3{font-family:'Luckiest Guy';font-weight:400;font-size:20px;margin:22px 0 6px}
+.side ul{padding-left:20px;margin:0}
+.demo{display:inline-block;background:var(--rd);color:#fff;font-family:'Luckiest Guy';font-size:14px;padding:4px 10px 1px;border-radius:8px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.app{position:static;height:auto;min-height:640px}.screen{max-height:none}}
+@media(max-width:480px){.wrap{padding-top:10px}.app{border-radius:20px;box-shadow:4px 4px 0 var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="app" id="app" style="position:relative">
+    <div class="top">
+      <div class="logo">🎵</div>
+      <div><div class="name">Solib’Arth</div><div class="sub">le réseau privé de l’asso · sur invitation</div></div>
+      <button class="bell" id="bell" aria-label="Notifications">🔔<b id="nb">3</b></button>
+    </div>
+    <div class="screen" id="screen"></div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+
+  <div class="side">
+    <span class="demo">Maquette · données d’exemple</span>
+    <h1>L’application Solib’Arth</h1>
+    <p>Un réseau privé pour les adhérents et les amis de l’association : on y entre seulement avec un code d’invitation. Tout est relié au site et au WhatsApp de l’asso.</p>
+    <h3>Ce qu’on y trouve</h3>
+    <ul>
+      <li><b>Accueil</b> : le week-end qui vient, le Journal du mois, les vidéos de la chaîne.</li>
+      <li><b>Agenda</b> : chaque activité, inscription en un geste, rappel la veille.</li>
+      <li><b>Votre avis</b> : sondages, note après chaque soirée, idées. Trois thèmes : activités, artistique, santé (questions générales seulement).</li>
+      <li><b>Réseau</b> : qui joue de quoi, qui veut aider ; les groupes Annonces, Musiciens, Bénévoles, MRAGS.</li>
+      <li><b>Moi</b> : ce que je partage, mes notifications, mes données.</li>
+    </ul>
+    <h3>Pourquoi c’est mieux qu’un groupe WhatsApp</h3>
+    <ul>
+      <li>Les annonces ne se perdent pas dans les messages.</li>
+      <li>Les inscriptions et les avis arrivent rangés dans Notion, pas dans un fil de discussion.</li>
+      <li>Chacun choisit ce qu’il montre aux autres.</li>
+    </ul>
+    <h3>Limites à respecter</h3>
+    <ul>
+      <li>Aucune donnée de santé personnelle : la rubrique santé sert aux questions générales et à l’avis sur les activités.</li>
+      <li>Consentement à l’entrée, suppression du compte sur simple demande.</li>
+      <li>Sur iPhone, l’appli s’installe depuis Safari (« Ajouter à l’écran d’accueil »), sans App Store.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+{
+const S={tab:'home',ins:{gb:true},faces:null,themes:['Activités'],anon:false,share:{annuaire:true,instrument:true,notif:true,rappel:true},filter:'Tous',toast:''};
+const EV=[
+ {id:'gb',j:'Ven.',n:'11',m:'déc.',t:'Le Grand Bœuf',h:'18 h – 23 h',c:'#D52F23',d:'La jam ouverte à tous · 5 € adhérents'},
+ {id:'bg',j:'Sam.',n:'12',m:'déc.',t:'Tournoi de backgammon',h:'17 h – 19 h 30',c:'#EE8A22',d:'Tous niveaux'},
+ {id:'mr',j:'Dim.',n:'13',m:'déc.',t:'MRAGS — découverte',h:'17 h – 19 h 15',c:'#7A50DC',d:'Gratuit · chanter et bouger ensemble'},
+ {id:'in',j:'Mer.',n:'30',m:'déc.',t:'Inauguration',h:'dès 18 h 30',c:'#D52F23',d:'Trois associations et le cabinet · buffet partagé'},
+ {id:'m3',j:'Dim.',n:'3',m:'janv.',t:'MRAGS — reprise du cycle',h:'17 h – 19 h 15',c:'#7A50DC',d:'Cycle de 12 semaines'}];
+const MEM=[['Marie L.','Chant · bénévole accueil','#7A50DC','Musicien'],['Jean-Paul R.','Guitare, basse','#EE8A22','Musicien'],['Sophie D.','Peinture · L’art chez vous','#D52F23','Artiste'],['Alain B.','Cuisine · installation','#3c3930','Bénévole'],['Nadia K.','Percussions','#7A50DC','Musicien']];
+const GR=[['📣','Annonces','Seule l’asso publie · 1 nouveau'],['🎸','Musiciens','Bœufs, répétitions, prêts d’instruments'],['🙋','Bénévoles','Qui aide à quoi, quand'],['🎶','MRAGS','Le groupe du dimanche']];
+const TABS=[['home','🏠','Accueil'],['agenda','🗓️','Agenda'],['avis','💬','Votre avis'],['reseau','🤝','Réseau'],['moi','🙂','Moi']];
+const $=s=>document.querySelector(s);
+const evRow=e=>`<div class="card ev"><div class="day" style="background:${e.c}">${e.j}<b>${e.n}</b>${e.m}</div><div><b>${e.t}</b><small>${e.h} · 37 rue du Canal</small><small>${e.d}</small></div><button class="btn ${S.ins[e.id]?'done':''}" data-ins="${e.id}">${S.ins[e.id]?'Inscrit ✓':'Je viens'}</button></div>`;
+const V={
+home:()=>`<h2>Ce week-end</h2>${EV.slice(0,3).map(evRow).join('')}
+<h2>Le Journal</h2><div class="card"><b>Le Journal de Solib’Arth n° 1</b><div class="note">Parution le jeudi 21 janvier 2027 · il arrivera ici, avec une notification.</div></div>
+<h2>Vidéos et liens</h2><div class="media">
+<a href="https://www.youtube.com/@solibarth"><div class="thumb" style="background:#D52F23">▶️</div><b>Solib’Arth TV</b><div class="note">youtube.com/@solibarth</div></a>
+<a href="https://wa.me/590690592036"><div class="thumb" style="background:#7fd48b">💬</div><b>Écrire à l’asso</b><div class="note">WhatsApp 0690 59 20 36</div></a></div>
+<h2>Petit cahier</h2><div class="card"><b>Le petit cahier saison 2027</b><div class="note">Toutes les activités, avec un lien « en savoir plus » pour chacune.</div></div>`,
+agenda:()=>`<h2>Décembre – janvier</h2>${EV.map(evRow).join('')}<div class="note">Un rappel arrive la veille de chaque activité où vous êtes inscrit.</div>`,
+avis:()=>`<h2>Le sondage du moment</h2><div class="card"><b>Le nouveau planning : deux activités le même jour, un week-end sur deux. Ça vous va ?</b>
+<div class="bar" style="margin-top:8px"><span>Oui</span><i style="width:72%"></i><span>72 %</span></div><div class="bar"><span>Bof</span><i style="width:18%;background:var(--or)"></i><span>18 %</span></div><div class="bar"><span>Non</span><i style="width:10%;background:var(--rd)"></i><span>10 %</span></div>
+<div class="note">Exemple : 39 réponses.</div></div>
+<h2>Après le Grand Bœuf</h2><div class="card"><div style="margin-bottom:8px">Votre soirée du 11 décembre :</div><div class="faces">${['😀','😐','🙁'].map(f=>`<button data-face="${f}" class="${S.faces===f?'on':''}">${f}</button>`).join('')}</div></div>
+<h2>Qu’en pensez-vous ?</h2><div class="card"><div class="row" style="margin-bottom:10px">${['Activités','Artistique','Santé','Autre'].map(t=>`<button class="chip ${S.themes.includes(t)?'on':''}" data-th="${t}">${t}</button>`).join('')}</div>
+${S.themes.includes('Santé')?`<div class="card warn">Questions générales seulement (prévention, équilibre, vos idées de conférences). Pas de symptômes ni de dossier personnel : pour cela, prenez rendez-vous avec un médecin. Les réponses paraissent dans la page santé du Journal.</div>`:''}
+<textarea id="avis" rows="3" placeholder="Votre idée, votre remarque, votre coup de cœur…"></textarea>
+<label class="sw" style="border:0"><span>Envoyer sans mon nom</span><input type="checkbox" id="anon" ${S.anon?'checked':''}></label>
+<button class="btn" id="send">Envoyer mon avis</button></div>`,
+reseau:()=>`<h2>Les groupes</h2>${GR.map(g=>`<div class="card ev" style="grid-template-columns:40px 1fr auto"><div style="font-size:28px">${g[0]}</div><div><b>${g[1]}</b><small>${g[2]}</small></div><button class="btn ghost">Ouvrir</button></div>`).join('')}
+<h2>L’annuaire</h2><div class="row" style="margin-bottom:6px">${['Tous','Musicien','Artiste','Bénévole'].map(f=>`<button class="chip ${S.filter===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>
+<div class="card">${MEM.filter(m=>S.filter==='Tous'||m[3]===S.filter).map(m=>`<div class="mem"><div class="av" style="background:${m[2]}">${m[0][0]}</div><div><b>${m[0]}</b><div class="note">${m[1]}</div></div><button class="btn ghost">Saluer</button></div>`).join('')}
+<div class="note" style="margin-top:8px">Exemples fictifs. N’apparaissent que les membres qui l’ont choisi.</div></div>`,
+moi:()=>`<h2>Mon profil</h2><div class="card"><b>Exemple : Claire M.</b><div class="note">Adhérente depuis le 13 décembre 2026 · chant, bénévole buffet</div></div>
+<h2>Ce que je partage</h2><div class="card">${[['annuaire','Apparaître dans l’annuaire'],['instrument','Montrer mes talents et instruments'],['notif','Recevoir les annonces et le Journal'],['rappel','Rappel la veille de mes activités']].map(([k,l])=>`<label class="sw"><span>${l}</span><input type="checkbox" data-sh="${k}" ${S.share[k]?'checked':''}></label>`).join('')}</div>
+<h2>Mes données</h2><div class="card"><div class="note">Nom, téléphone, mail, activités choisies. Rien d’autre, aucune donnée de santé. Gardées tant que vous êtes membre, supprimées sur simple demande à solibarth@gmail.com.</div><div class="row" style="margin-top:8px"><button class="btn ghost">Télécharger mes données</button><button class="btn ghost">Quitter le réseau</button></div></div>`};
+const render=()=>{
+ $('#screen').innerHTML=V[S.tab]();
+ $('#tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
+ const old=document.querySelector('.toast'); if(old) old.remove();
+ if(S.toast){const t=document.createElement('div');t.className='toast';t.textContent=S.toast;$('#app').appendChild(t);setTimeout(()=>{t.remove();S.toast=''},2200)}
+};
+const flash=m=>{S.toast=m;render()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b) return;
+ if(b.dataset.tab){S.tab=b.dataset.tab;$('#screen').scrollTop=0;render()}
+ else if(b.dataset.ins){const id=b.dataset.ins;S.ins[id]=!S.ins[id];flash(S.ins[id]?'Inscription notée (maquette : rien n’est envoyé)':'Inscription retirée')}
+ else if(b.dataset.face){S.faces=b.dataset.face;flash('Merci pour votre note !')}
+ else if(b.dataset.th){const t=b.dataset.th;S.themes=S.themes.includes(t)?S.themes.filter(x=>x!==t):[...S.themes,t];render()}
+ else if(b.dataset.f){S.filter=b.dataset.f;render()}
+ else if(b.id==='send'){const a=document.getElementById('avis');if(!a.value.trim()){a.focus();return}a.value='';flash('Avis reçu (maquette : rien n’est envoyé)')}
+ else if(b.id==='bell'){$('#nb').hidden=true;S.tab='home';flash('3 nouveautés : week-end, sondage, inauguration')}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='anon') S.anon=e.target.checked;
+ if(e.target.dataset.sh) S.share[e.target.dataset.sh]=e.target.checked;
+});
+render();
+}
+</script>
+
+</body></html>
