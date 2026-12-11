@@ -231,7 +231,7 @@ adh:()=>`<h2>Adhérer</h2>
 <div class="card">Une association vit par ses adhérents et par leur nombre, par son dynamisme, et surtout par sa capacité à s’adapter avec pragmatisme.</div>
 <div class="card"><b>🛡️ Assurance :</b> l’association assure les lieux et les activités ; cette couverture est réservée à ses adhérents.</div>
 <div class="card"><b>💳 Payer en ligne</b><div class="note" style="margin:4px 0 8px">Adhésion 50 € par an et activités, avec reçu.</div>${PAY?`<a class="btn" href="${PAY}">Payer en ligne</a>`:`<button class="btn ghost" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed">Payer en ligne — lien de paiement de l’association [À CONFIRMER]</button>`}</div>
-<div class="note">Maquette : aucun paiement n’est encaissé ici. L’adhésion se règle sur place ou par le moyen indiqué par l’association.</div>`,
+<div class="note">Aucun paiement n’est encaissé ici. L’adhésion se règle sur place ou par le moyen indiqué par l’association.</div>`,
 ecoute:()=>{const cur=S.cur!=null?PL[S.cur]:null;const list=PL.map((p,i)=>[p,i]).filter(([p])=>S.pf==='Tout'||p.cat===S.pf);
 return `<h2>Écouter et regarder</h2><div class="card"><b>${cur?esc(cur.t):'Rien en lecture'}</b><div class="note">${cur?esc(cur.a)+' · '+cur.cat:'Choisissez un morceau ou une vidéo dans la liste.'}</div>
 <div id="slot" style="margin:8px 0"></div>
@@ -294,6 +294,16 @@ const render=()=>{
  if(S.toast){const t=document.createElement('div');t.className='toast';t.textContent=S.toast;$('#app').appendChild(t);setTimeout(()=>{t.remove();S.toast=''},S.toast.length>60?6000:2200)}
 };
 const flash=m=>{S.toast=m;render()};
+const HOOK='https://hook.eu2.make.com/mrpywfr3muprwgbltxn5rpbeqt1zw4dp';
+const ACTN={gb:'Grand Bœuf 11/12',bg:'Backgammon 12/12',mr:'MRAGS 13/12',in:'Inauguration 30/12',m3:'MRAGS reprise 03/01'};
+const clean=v=>String(v==null?'':v).replace(/["\\\n\r\t]/g,' ').slice(0,1500);
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const who=()=>{let w=lsGet('sa_who');if(w&&w.n)return w;const n=(window.prompt('Votre prénom et nom (pour que l’association sache qui répond) :')||'').trim();if(!n)return null;const c=(window.prompt('Votre téléphone ou e-mail (facultatif) :')||'').trim();w={n,c};lsSet('sa_who',w);return w};
+const send=(o,ok)=>{const w=o.n?{n:o.n,c:o.c||''}:who();if(!w){flash('Réponse non envoyée : indiquez au moins votre nom.');return false}
+ const d=Object.assign({ok:'true'},o,{n:w.n,c:w.c});const b=new URLSearchParams();Object.keys(d).forEach(k=>b.append(k,clean(d[k])));
+ fetch(HOOK,{method:'POST',mode:'no-cors',body:b}).then(()=>flash(ok||('Merci '+w.n.split(' ')[0]+', c’est bien arrivé chez Solib’Arth !'))).catch(()=>flash('Envoi impossible (pas de réseau ?). Réessayez ou écrivez au 0690 59 20 36.'));return true};
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'); if(!b) return;
  if(b.dataset.tab){S.tab=b.dataset.tab;$('#screen').scrollTop=0;render()}
@@ -303,21 +313,21 @@ document.addEventListener('click',e=>{
  else if(b.id==='pp'){if(S.cur==null){if(PL.length)play(0);else flash('La liste est vide');}else{if(MEDIA.paused)MEDIA.play().catch(()=>{});else MEDIA.pause();setTimeout(render,50)}}
  else if(b.id==='prev'){if(S.cur>0)play(S.cur-1)}
  else if(b.id==='next'){if(S.cur!=null&&S.cur<PL.length-1)play(S.cur+1)}
- else if(b.id==='propose'){const t=$('#pt').value.trim(),a=$('#pa').value.trim();if(!t||!a){flash('Indiquez le titre et l’artiste');return}if(!$('#pok').checked){flash('Cochez l’autorisation de diffusion');return}S.props.push({t,a,c:$('#pc').value});flash('Proposition notée : publiée seulement après validation (maquette)')}
- else if(b.id==='fsend'){flash('Fiche enregistrée (maquette : rien n’est envoyé)')}
- else if(b.id==='dsend'){flash('Disponibilités notées (maquette : rien n’est envoyé)')}
+ else if(b.id==='propose'){const t=$('#pt').value.trim(),a=$('#pa').value.trim();if(!t||!a){flash('Indiquez le titre et l’artiste');return}if(!$('#pok').checked){flash('Cochez l’autorisation de diffusion');return}S.props.push({t,a,c:$('#pc').value});send({t:'Œuvre proposée',a:'Autre',d:t+' — '+a+' — '+(($('#plk')||{}).value||'')+' — '+$('#pc').value},'Proposition envoyée : publiée seulement après validation.')}
+ else if(b.id==='fsend'){const n=($('#fn')||{}).value||'',c=[($('#ft')||{}).value,($('#fm')||{}).value].filter(Boolean).join(' / ');if(n.trim())lsSet('sa_who',{n:n.trim(),c});send({t:'Fiche adhérent',a:'Autre',n:n.trim()||undefined,c,d:'Talents : '+((($('#fta')||{}).value)||'')},'Fiche envoyée, merci !')}
+ else if(b.id==='dsend'){const l=[...document.querySelectorAll('#screen input[type=checkbox][aria-label]:checked')].map(x=>x.getAttribute('aria-label'));send({t:'Disponibilités',a:'Autre',d:l.join(', ')||'(aucune case cochée)'},'Disponibilités envoyées, merci !')}
  else if(b.id==='solco'){b.dataset.v=b.dataset.v==='chante'?'guitare':'chante';return}
  else if(b.dataset.bq){const k=b.dataset.bq,v=b.dataset.bv;if(b.dataset.bm){const a=S.bg[k];S.bg[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];}else S.bg[k]=S.bg[k]===v?null:v;render()}
- else if(b.id==='bgsend'){flash('Choix notés (maquette : rien n’est envoyé)')}
- else if(b.dataset.adh){const k=b.dataset.adh;S.adh[k]=!S.adh[k];flash(S.adh[k]?'Merci, votre demande d’adhésion a bien été reçue. Elle sera lue et nous vous répondrons rapidement. (Démonstration : rien n’est transmis ni encaissé.)':'Adhésion retirée')}
- else if(b.dataset.rs){const [id,v]=b.dataset.rs.split('|');S.ins[id]=S.ins[id]===v?null:v;flash(!S.ins[id]?'Réponse retirée':(v==='oui'||v==='peut')?(()=>{const e=(EV.find(x=>x.id===id)||{}),t=e.t||'une activité',q=v==='oui'?'Bonjour, je m’inscris à : ':'Bonjour, je viens peut-être à : ';window.open('https://wa.me/590690592036?text='+encodeURIComponent(q+t+' ('+(e.j||'')+' '+(e.n||'')+' '+(e.m||'')+'). Mon nom : '),'_blank');return 'Votre message WhatsApp est prêt : appuyez sur Envoyer pour que l’association le reçoive.'})():'Tant pis pour vous… vous allez rater quelque chose ! 😉 Merci de nous avoir prévenus, à bientôt.')}
- else if(b.dataset.part){flash(MERCI)}
+ else if(b.id==='bgsend'){send({t:'Backgammon',a:'Backgammon 12/12',r:'Oui',d:Object.keys(S.bg).map(k=>k+' : '+[].concat(S.bg[k]||[]).join('/')).join(' ; ')},'Choix envoyés, merci !')}
+ else if(b.dataset.adh){const k=b.dataset.adh;S.adh[k]=!S.adh[k];if(S.adh[k])send({t:'Adhésion',a:'Autre',d:'Demande d’adhésion ('+k+') — paiement sur place'},'Merci, votre demande d’adhésion est bien arrivée. Rien n’est encaissé ici : l’adhésion se règle sur place.');else flash('Adhésion retirée')}
+ else if(b.dataset.rs){const [id,v]=b.dataset.rs.split('|');S.ins[id]=S.ins[id]===v?null:v;if(!S.ins[id]){flash('Réponse retirée');return}const ac=S.acc[id]||{};send({t:'Inscription',a:ACTN[id]||'Autre',r:v==='oui'?'Oui':v==='peut'?'Peut-être':'Non',p:v==='non'?0:(ac.nb||1),j:ac.nbj||0,d:(EV.find(x=>x.id===id)||{}).t||''},v==='non'?'Tant pis pour vous… vous allez rater quelque chose ! 😉 Merci de nous avoir prévenus.':undefined)||(S.ins[id]=null)}
+ else if(b.dataset.part){const c=b.closest('.card')||document;const r=[...c.querySelectorAll('[data-r]:checked')].map(x=>x.dataset.r);const tx=[...c.querySelectorAll('input[type=text],input:not([type]),textarea')].map(x=>x.value.trim()).filter(Boolean);send({t:'Fiche Solibœuf',a:'Grand Bœuf 11/12',r:'Oui',d:(r.join(', ')||'')+(tx.length?' — '+tx.join(' — '):'')})}
  else if(b.dataset.fx){S.fx[b.dataset.fx]=!S.fx[b.dataset.fx];render()}
  else if(b.dataset.qui){const [id,v]=b.dataset.qui.split('|');S.acc[id].qui=v;render()}
- else if(b.dataset.face){S.faces=b.dataset.face;flash('Merci pour votre note !')}
+ else if(b.dataset.face){S.faces=b.dataset.face;send(Object.assign({t:'Avis',a:'Autre',d:'Note : '+b.dataset.face},S.anon?{n:'Anonyme'}:{}),'Merci pour votre note !')}
  else if(b.dataset.th){const t=b.dataset.th;S.themes=S.themes.includes(t)?S.themes.filter(x=>x!==t):[...S.themes,t];render()}
  else if(b.dataset.f){S.filter=b.dataset.f;render()}
- else if(b.id==='send'){const a=document.getElementById('avis');if(!a.value.trim()){a.focus();return}a.value='';flash(MERCI)}
+ else if(b.id==='send'){const a=document.getElementById('avis');if(!a.value.trim()){a.focus();return}if(send(Object.assign({t:'Avis',a:'Autre',d:a.value},S.anon?{n:'Anonyme'}:{}),'Merci, votre avis est bien arrivé chez Solib’Arth.'))a.value=''}
  else if(b.id==='bell'){$('#nb').hidden=true;S.tab='home';flash('3 nouveautés : week-end, adhésion, inauguration')}
 });
 document.addEventListener('input',e=>{if(e.target.id==='vol')MEDIA.volume=+e.target.value;});
