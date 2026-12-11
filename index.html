@@ -212,7 +212,7 @@ ${Q('perd','Pour ceux qui perdent',['Tournoi consolante','Parties libres','Initi
 <div class="row" style="margin-top:8px"><button class="btn" id="bgsend">Envoyer mes choix</button></div></div>`;
 const DISPO=id=>`<div style="overflow-x:auto"><table class="dispo" id="${id}"><tr><th></th>${['Matin','Après-midi','Soir'].map(m=>`<th>${m}</th>`).join('')}</tr>${['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'].map(j=>`<tr><td>${j}</td>${[0,1,2].map(k=>`<td><input type="checkbox" aria-label="${j} ${['matin','après-midi','soir'][k]}"></td>`).join('')}</tr>`).join('')}</table></div>`;
 const V={
-home:()=>`<div class="card" style="text-align:center"><b>🎧 La musique de Solibel</b><div class="note" style="margin:4px 0 10px">Touchez pour écouter « J’suis en retard », puis « Jamaica ».</div><button class="big" data-ecoute="1" style="font-size:20px;padding:12px 22px;border-radius:14px;background:var(--ye);border:3px solid var(--line);font-weight:700">▶ Écouter Solibel</button></div><h2>Ce week-end</h2>${EV.slice(0,3).map(evRow).join('')}<h2>Ce mois-ci et le mois prochain</h2>${EV.slice(3).map(evRow).join('')}${bgCard()}
+home:()=>`<h2>Ce week-end</h2>${EV.slice(0,3).map(evRow).join('')}<h2>Ce mois-ci et le mois prochain</h2>${EV.slice(3).map(evRow).join('')}${bgCard()}
 <div class="card adh"><h3>🎟️ Adhérez, c’est gagnant</h3>Adhérez une fois (<b>50 € par an</b>, séance du jour comprise), puis <b>5 €</b> par activité — sinon <b>15 €</b> à chaque fois. Et vous êtes couvert par l’assurance de l’association.<div class="row" style="margin-top:8px"><button class="btn" data-tab="adh">Adhérer 50 €</button></div></div>
 <div class="card"><b>🎵 La musique de <span class="sa">Solib<span class="ap">’</span><span class="A">A</span>rth</span></b><div class="note">Les chansons de Solibel et les créations des artistes du circuit, en musique et en vidéo.</div><div class="row" style="margin-top:8px"><button class="btn" data-tab="ecoute">Ouvrir le lecteur</button></div></div>
 <h2>Le Journal</h2><div class="card"><b>Le Journal de <span class="sa">Solib<span class="ap">’</span><span class="A">A</span>rth</span> n° 1</b><div class="note">Parution le jeudi 21 janvier 2027 · il arrivera ici, avec une notification.</div></div>
@@ -331,6 +331,18 @@ document.addEventListener('change',e=>{
  if(e.target.dataset.sh) S.share[e.target.dataset.sh]=e.target.checked;
 });
 render();
+
+/* Accueil : logo plein écran + musique dès l'ouverture (ou au premier toucher si le téléphone bloque le son) */
+(function(){const sp=document.createElement('div');sp.id='splash';
+sp.style.cssText='position:fixed;inset:0;z-index:999;background:#24508f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;transition:opacity .6s';
+sp.innerHTML='<img src="logo/solibarth27_512.png" alt="Solib\u2019Arth" style="width:min(78vw,420px);height:auto;border-radius:18px"><div id="sptxt" style="color:#fff;font:600 20px -apple-system,sans-serif;text-align:center;padding:0 16px">\u266A Touchez l\u2019écran pour entrer en musique</div>';
+document.body.appendChild(sp);let done=false;
+const close=()=>{if(done)return;done=true;sp.style.opacity='0';setTimeout(()=>sp.remove(),650)};
+const go=()=>{if(S.cur==null)play(0);else if(MEDIA.paused)MEDIA.play().catch(()=>{});close()};
+sp.addEventListener('click',go);
+document.addEventListener('pointerdown',function f(){document.removeEventListener('pointerdown',f,true);if(S.cur==null)play(0)},true);
+try{S.cur=0;MEDIA.src=PL[0].src;MEDIA.style.height='54px';const pr=MEDIA.play();if(pr&&pr.then)pr.then(()=>{render();document.getElementById('sptxt').textContent='\u266A Solib\u2019Arth \u2014 touchez pour entrer';setTimeout(close,3500)}).catch(()=>{S.cur=null;});}catch(e){S.cur=null}
+})();
 }
 </script>
 
